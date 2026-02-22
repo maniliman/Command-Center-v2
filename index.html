@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Sovereign v87</title>
+  <meta name="theme-color" content="#0f141d">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cpath d='M32 10l18 10v12c0 10-7 18-18 22C21 50 14 42 14 32V20l18-10z' fill='%232A7F6A'/%3E%3Cpath d='M22 31l7 7 14-16' stroke='%23EAF0F5' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" id="manifestLink" />
+
+  <style>
+    :root{
+      --bg:#0b0e14;
+      --card:#0f141d;
+      --card2:#0f1824;
+      --line:rgba(255,255,255,.09);
+      --text:#e9eef6;
+      --muted:#aab6c8;
+      --muted2:#7f8aa1;
+      --emerald:#2b6b61;
+      --emerald2:#1f4e44;
+      --aqua:#2a556b;
+      --amber:#7a5d2c;
+      --danger:#b85a5a;
+      --secondary:#244c60;
+      --ok:#2f7a62;
+      --shadow:0 14px 38px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(42,127,106,.14), transparent 60%),
+                  radial-gradient(900px 700px at 80% 0%, rgba(43,122,164,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow:hidden;
+    }
+
+    a{color:inherit}
+    button, input, select, textarea{font:inherit}
+
+    .app{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(11,15,20,.92), rgba(11,15,20,.74));
+      backdrop-filter: blur(12px);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+    .logo{
+      width:38px;height:38px;
+      border-radius:14px;
+      background: linear-gradient(135deg, rgba(42,127,106,.35), rgba(43,122,164,.18));
+      display:grid;
+      place-items:center;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 8px 22px rgba(0,0,0,.35);
+      flex:0 0 auto;
+    }
+    .logo svg{width:22px;height:22px}
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      line-height:1.05;
+      min-width:0;
+    }
+    .title .name{
+      font-weight:700;
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .title .sub{
+      font-size:12px;
+      color:var(--muted2);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .actions{display:flex;gap:10px;align-items:center}
+
+    .chip{
+      height:38px;
+      padding:0 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip:active{transform: scale(.98)}
+    .chip:hover{background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16)}
+    .chip svg{width:16px;height:16px;opacity:.9}
+
+    .main{
+      flex:1;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .content{
+      flex:1;
+      overflow:auto;
+      padding:16px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+      max-width: 980px;
+      margin:0 auto;
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(13,18,26,.92), rgba(11,15,20,.92));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .panel .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .panel .hd .left{display:flex;align-items:center;gap:10px;min-width:0}
+    .panel .hd .left .icon{
+      width:34px;height:34px;border-radius:14px;
+      display:grid;place-items:center;
+      background: rgba(42,127,106,.18);
+      border:1px solid rgba(42,127,106,.24);
+      flex:0 0 auto;
+    }
+    .panel .hd .left .icon.blue{background: rgba(43,122,164,.14); border-color: rgba(43,122,164,.22)}
+    .panel .hd .left .icon.amber{background: rgba(166,124,45,.16); border-color: rgba(166,124,45,.22)}
+    .panel .hd .left .icon.gray{background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.10)}
+
+    .panel .hd .left .meta{min-width:0}
+    .panel .hd .left .meta .t{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .panel .hd .left .meta .d{font-size:12px; color:var(--muted2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+    .panel .bd{padding:16px}
+
+    .hero{
+      padding:18px;
+      border-radius: var(--radius2);
+      background:
+        radial-gradient(700px 300px at 20% 0%, rgba(42,127,106,.18), transparent 60%),
+        radial-gradient(600px 260px at 80% 30%, rgba(43,122,164,.12), transparent 55%),
+        rgba(255,255,255,.02);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .hero .kpiWrap{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .kpi{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.24);
+      min-height:74px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .kpi .label{font-size:12px;color:var(--muted2)}
+    .kpi .value{font-size:18px;font-weight:800;letter-spacing:.2px}
+    .kpi .hint{font-size:12px;color:var(--muted)}
+
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .row.space{justify-content:space-between}
+
+    .btn{
+      height: var(--touch);
+      padding:0 14px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      text-decoration:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18)}
+    .btn:active{transform: scale(.98)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(42,127,106,.85), rgba(31,95,81,.85));
+      border-color: rgba(42,127,106,.38);
+    }
+    .btn.primary:hover{border-color: rgba(42,127,106,.52)}
+    .btn.danger{background: rgba(209,84,84,.14); border-color: rgba(209,84,84,.26)}
+    .btn.ghost{background: transparent}
+    .btn.small{height:38px; padding:0 12px; border-radius: 12px; font-size: 13px}
+    .btn svg{width:16px;height:16px;opacity:.95}
+
+    .tabs{
+      position: sticky;
+      bottom:0;
+      left:0;
+      right:0;
+      border-top:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(6,8,11,.12), rgba(11,15,20,.92));
+      backdrop-filter: blur(12px);
+      padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    }
+    .tabbar{
+      max-width: 980px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:8px;
+    }
+    .tab{
+      height:46px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:3px;
+      cursor:pointer;
+      color: var(--muted);
+      transition: background .12s ease, border-color .12s ease, transform .12s ease;
+      user-select:none;
+    }
+    .tab svg{width:18px;height:18px;opacity:.9}
+    .tab span{font-size:11px}
+    .tab.active{
+      background: rgba(42,127,106,.14);
+      border-color: rgba(42,127,106,.26);
+      color: var(--text);
+    }
+    .tab:active{transform: scale(.98)}
+
+    .list{display:flex; flex-direction:column; gap:10px}
+
+    .item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+    }
+    .item .l{display:flex; align-items:center; gap:12px; min-width:0}
+    .item .l .dot{
+      width:38px;height:38px;border-radius: 16px;
+      display:grid;place-items:center;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      flex:0 0 auto;
+    }
+    .item .l .dot.green{background: rgba(42,127,106,.14); border-color: rgba(42,127,106,.22)}
+    .item .l .dot.blue{background: rgba(43,122,164,.12); border-color: rgba(43,122,164,.20)}
+    .item .l .dot.amber{background: rgba(166,124,45,.12); border-color: rgba(166,124,45,.20)}
+    .item .l .dot.red{background: rgba(209,84,84,.12); border-color: rgba(209,84,84,.20)}
+    .item .l .txt{min-width:0}
+    .item .l .txt .t{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .item .l .txt .d{font-size:12px; color:var(--muted2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .item .r{text-align:right; display:flex; flex-direction:column; gap:2px; flex:0 0 auto}
+    .item .r .amt{font-weight:800}
+    .item .r .sub{font-size:12px; color:var(--muted2)}
+
+    .table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+    }
+    .table th, .table td{padding:12px; text-align:left; font-size:13px; border-bottom:1px solid rgba(255,255,255,.06)}
+    .table th{color:var(--muted); font-weight:700; background: rgba(255,255,255,.03)}
+    .table tr:last-child td{border-bottom:none}
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-bottom:12px;
+    }
+    .field label{font-size:12px; color:var(--muted2)}
+    .input, select.input, textarea.input{
+      width:100%;
+      min-height: var(--touch);
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      outline:none;
+    }
+    textarea.input{min-height: 92px; resize: vertical}
+    .input:focus{border-color: rgba(42,127,106,.34); box-shadow: 0 0 0 3px rgba(42,127,106,.14)}
+
+    .split{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+
+    .muted{color:var(--muted)}
+    .muted2{color:var(--muted2)}
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .badge.green{border-color: rgba(42,127,106,.26); background: rgba(42,127,106,.12); color: rgba(233,255,248,.90)}
+    .badge.blue{border-color: rgba(43,122,164,.22); background: rgba(43,122,164,.10); color: rgba(234,246,255,.92)}
+    .badge.amber{border-color: rgba(166,124,45,.24); background: rgba(166,124,45,.10); color: rgba(255,250,236,.92)}
+    .badge.red{border-color: rgba(209,84,84,.22); background: rgba(209,84,84,.10); color: rgba(255,238,238,.92)}
+
+    .toastWrap{
+      position: fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      z-index: 2000;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      width: min(520px, calc(100% - 24px));
+      pointer-events:none;
+    }
+    .toast{
+      pointer-events:auto;
+      padding:12px 14px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(11,15,20,.92);
+      box-shadow: 0 18px 60px rgba(0,0,0,.55);
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      animation: pop .16s ease;
+    }
+    @keyframes pop{from{transform: translateY(6px); opacity:.0} to{transform: translateY(0); opacity:1}}
+    .toast .ico{width:34px; height:34px; border-radius: 14px; display:grid; place-items:center; background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); flex:0 0 auto}
+    .toast .msg{min-width:0}
+    .toast .msg .t{font-weight:800}
+    .toast .msg .d{font-size:13px; color: var(--muted2); margin-top:2px}
+
+    .modalBack{
+      position: fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(10px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index: 3000;
+      padding: 18px;
+    }
+    .modal{
+      width: min(560px, 100%);
+      border-radius: var(--radius2);
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(13,18,26,.96), rgba(11,15,20,.96));
+      box-shadow: 0 30px 90px rgba(0,0,0,.75);
+      overflow:hidden;
+    }
+    .modal .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .modal .hd .t{font-weight:800}
+    .modal .bd{padding:16px}
+    .modal .ft{padding:14px 16px; border-top:1px solid var(--line); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap}
+
+    .sheetBack{
+      position: fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(10px);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      z-index: 3500;
+      padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+    }
+    .sheet{
+      width: min(720px, 100%);
+      border-radius: var(--radius2);
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(13,18,26,.98), rgba(11,15,20,.98));
+      box-shadow: 0 40px 120px rgba(0,0,0,.85);
+      overflow:hidden;
+      transform: translateY(10px);
+      animation: slideUp .18s ease forwards;
+      max-height: calc(100vh - 110px);
+      display:flex;
+      flex-direction:column;
+    }
+    @keyframes slideUp{to{transform: translateY(0)}}
+    .sheet .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .sheet .hd .t{font-weight:900}
+    .sheet .bd{padding:16px; overflow:auto}
+    .sheet .ft{padding:14px 16px; border-top:1px solid var(--line); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap}
+
+    .fab{
+      position: fixed;
+      right: 16px;
+      bottom: calc(90px + env(safe-area-inset-bottom));
+      z-index: 2500;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:flex-end;
+    }
+    .fabPlus{
+      width:56px;height:56px;
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, rgba(42,127,106,.85), rgba(31,95,81,.85));
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease;
+    }
+    .fabPlus:active{transform: scale(.98)}
+    .fabPlus svg{width:22px;height:22px}
+
+    .fabMenu{display:none; flex-direction:column; gap:10px}
+
+    .authBack{
+      position: fixed;
+      inset:0;
+      background:
+        radial-gradient(700px 320px at 20% 0%, rgba(42,127,106,.18), transparent 60%),
+        radial-gradient(680px 320px at 80% 10%, rgba(43,122,164,.12), transparent 55%),
+        rgba(0,0,0,.72);
+      backdrop-filter: blur(16px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index: 5000;
+      padding: 18px;
+    }
+
+    .auth{
+      width: min(520px, 100%);
+      border-radius: var(--radius2);
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(13,18,26,.96), rgba(11,15,20,.96));
+      box-shadow: 0 40px 120px rgba(0,0,0,.85);
+      overflow:hidden;
+    }
+    .auth .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .auth .hd .t{font-weight:900}
+    .auth .bd{padding:18px}
+
+    .pin{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .pin input{
+      flex:1;
+      height: var(--touch);
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      outline:none;
+      padding: 0 14px;
+      letter-spacing: 6px;
+      font-weight: 800;
+      text-align:center;
+      font-size: 18px;
+    }
+
+    .banner{
+      margin: 12px auto 0;
+      max-width: 980px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(700px 220px at 20% 0%, rgba(166,124,45,.14), transparent 60%),
+        rgba(255,255,255,.03);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 12px;
+    }
+    .banner.hidden{display:none}
+    .banner .btxt{min-width:0}
+    .banner .btxt .t{font-weight:900}
+    .banner .btxt .d{color: var(--muted2); font-size: 13px; margin-top: 2px}
+    .banner .bbtns{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+
+    .switch{
+      width:52px;height:30px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      position:relative;
+      cursor:pointer;
+      user-select:none;
+    }
+    .switch::after{
+      content:"";
+      position:absolute;
+      top:4px; left:4px;
+      width:22px;height:22px;
+      border-radius:999px;
+      background: rgba(255,255,255,.72);
+      transition: left .14s ease, background .14s ease;
+    }
+    .switch.on{background: rgba(42,127,106,.20); border-color: rgba(42,127,106,.30)}
+    .switch.on::after{left:26px; background: rgba(233,255,248,.92)}
+
+    .kbd{display:inline-flex; gap:6px; flex-wrap:wrap}
+    .kbd span{border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); padding:4px 8px; border-radius:10px; font-size:12px; color: var(--muted)}
+
+    @media (max-width: 680px){
+      .hero .kpiWrap{grid-template-columns: 1fr}
+      .split{grid-template-columns: 1fr}
+      .tabbar{gap:6px}
+      .tab{height:44px}
+      .pin input{letter-spacing: 4px}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{transition:none !important; animation:none !important}
+    }
+  </style>
+</head>
+    body{
+      margin:0;
+      font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(42,127,106,.16), transparent 60%),
+                  radial-gradient(900px 700px at 110% 10%, rgba(43,122,164,.10), transparent 55%),
+                  radial-gradient(700px 500px at 50% 110%, rgba(166,124,45,.08), transparent 60%),
+                  linear-gradient(180deg, #05070a 0%, #040508 100%);
+      color:var(--text);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    a{color:inherit}
+
+    .app{
+      max-width:1180px;
+      margin:0 auto;
+      padding: max(env(safe-area-inset-top), 14px) 14px calc(120px + env(safe-area-inset-bottom)) 14px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      position:sticky;
+      top:0;
+      z-index:40;
+      backdrop-filter: blur(14px);
+      background: rgba(6,8,11,.55);
+      border-bottom:1px solid rgba(255,255,255,.06);
+      padding: 10px 8px;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .brand{display:flex; align-items:center; gap:10px}
+    .logo{
+      width:36px; height:36px;
+      border-radius:12px;
+      background: linear-gradient(135deg, rgba(42,127,106,.32), rgba(43,122,164,.18));
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      position:relative;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40% -40%;
+      background: radial-gradient(circle at 30% 30%, rgba(42,127,106,.38), transparent 55%),
+                  radial-gradient(circle at 70% 70%, rgba(43,122,164,.22), transparent 55%);
+      transform: rotate(15deg);
+    }
+    .title{line-height:1}
+    .title h1{font-size:16px; margin:0; font-weight:750; letter-spacing:.2px}
+    .title p{margin:2px 0 0 0; font-size:12px; color:var(--muted)}
+
+    .actions{display:flex; align-items:center; gap:10px}
+    .pill{
+      height:36px;
+      border-radius:999px;
+      padding:0 12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(11,15,20,.78);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .pill small{color:var(--muted)}
+    .dot{width:8px;height:8px;border-radius:999px;background: var(--ok); box-shadow:0 0 0 4px rgba(47,122,98,.12)}
+
+    .btn{
+      min-height:var(--touch);
+      border-radius: 14px;
+      padding: 10px 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(11,15,20,.90);
+      color:var(--text);
+      font-weight:650;
+      cursor:pointer;
+      box-shadow: 0 12px 32px rgba(0,0,0,.35);
+      transition: transform .08s ease, border-color .2s ease, background .2s ease;
+      user-select:none;
+    }
+    .btn:active{transform: translateY(1px) scale(.99)}
+    .btn.secondary{background: rgba(255,255,255,.05); color:var(--text)}
+    .btn.ghost{background: transparent; box-shadow:none}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(42,127,106,.32), rgba(43,122,164,.18));
+      border-color: rgba(42,127,106,.35);
+    }
+    .btn.danger{background: rgba(209,84,84,.10); border-color: rgba(209,84,84,.25)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .hero{
+      border-radius: var(--radius2);
+      background: linear-gradient(180deg, rgba(11,15,20,.86), rgba(13,18,26,.72));
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      padding: var(--pad);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(900px 500px at 20% -20%, rgba(42,127,106,.16), transparent 60%),
+                  radial-gradient(800px 600px at 120% 10%, rgba(43,122,164,.12), transparent 55%),
+                  radial-gradient(700px 500px at 50% 120%, rgba(166,124,45,.10), transparent 60%);
+      pointer-events:none;
+    }
+    .heroInner{position:relative; display:grid; grid-template-columns: 1fr 1fr; gap:14px}
+    @media (max-width: 720px){.heroInner{grid-template-columns:1fr}}
+
+    .kpi{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(6,8,11,.55);
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .kpi .label{display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--muted); font-size:12px}
+    .kpi .value{font-size:26px; font-weight:800; letter-spacing:.2px}
+    .kpi .sub{font-size:12px; color:var(--muted2)}
+
+    .spark{
+      height:46px;
+      width:100%;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(90deg, rgba(42,127,106,.10), rgba(43,122,164,.08), rgba(166,124,45,.06));
+      position:relative;
+      overflow:hidden;
+    }
+    .spark:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+      transform: translateX(-50%);
+      animation: shimmer 3.8s infinite;
+      opacity:.6;
+    }
+    @keyframes shimmer{
+      0%{transform:translateX(-80%)}
+      50%{transform:translateX(80%)}
+      100%{transform:translateX(80%)}
+    }
+
+    .panel{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(11,15,20,.82);
+      box-shadow: var(--shadow);
+      padding: var(--pad);
+    }
+    .panel h2{margin:0 0 10px 0; font-size:14px; letter-spacing:.2px; color:var(--muted)}
+
+    .row{display:flex; gap:10px; align-items:center; justify-content:space-between}
+    .row + .row{margin-top:10px}
+
+    .input, select{
+      width:100%;
+      min-height: var(--touch);
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(6,8,11,.55);
+      color: var(--text);
+      padding: 10px 12px;
+      outline:none;
+    }
+    .input::placeholder{color: rgba(234,240,245,.35)}
+
+    .tabs{
+      position:fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      width:min(1180px, calc(100% - 24px));
+      z-index:60;
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:10px;
+      padding: 10px;
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(6,8,11,.72);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 26px 60px rgba(0,0,0,.55);
+    }
+
+    .tab{
+      min-height: 50px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(11,15,20,.72);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight:700;
+      letter-spacing:.2px;
+      cursor:pointer;
+      user-select:none;
+      transition: background .2s ease, transform .08s ease, border-color .2s ease;
+    }
+    .tab svg{opacity:.85}
+    .tab.active{
+      background: linear-gradient(135deg, rgba(42,127,106,.24), rgba(43,122,164,.14));
+      border-color: rgba(42,127,106,.28);
+      color: var(--text);
+    }
+    .tab:active{transform: translateY(1px)}
+
+    .list{display:flex; flex-direction:column; gap:10px}
+
+    .card{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(6,8,11,.48);
+      padding: 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+    }
+
+    .card .left{display:flex; flex-direction:column; gap:4px; min-width:0}
+    .card .title2{font-weight:760; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .card .meta{font-size:12px; color: var(--muted); display:flex; gap:8px; flex-wrap:wrap}
+
+    .chip{
+      font-size:11px;
+      font-weight:750;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+    }
+
+    .amount{font-weight:820; letter-spacing:.2px}
+    .amount.pos{color: #9acbbd}
+    .amount.neg{color: #d09a9a}
+
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+
+    .divider{height:1px; background: rgba(255,255,255,.08); margin: 10px 0}
+
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:720px){.two{grid-template-columns:1fr}}
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .table th, .table td{
+      padding: 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      text-align:left;
+    }
+    .table th{color:var(--muted); font-weight:800; background: rgba(255,255,255,.03)}
+    .table tr:last-child td{border-bottom:none}
+
+    .hidden{display:none !important}
+
+    .fab{
+      position:fixed;
+      right: calc(18px + env(safe-area-inset-right));
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      z-index: 70;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:flex-end;
+    }
+    .fabPlus{
+      width: 56px;
+      height: 56px;
+      border-radius: 20px;
+      border:1px solid rgba(42,127,106,.35);
+      background: linear-gradient(135deg, rgba(42,127,106,.26), rgba(43,122,164,.14));
+      box-shadow: 0 26px 60px rgba(0,0,0,.6);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      user-select:none;
+    }
+    .fabPlus:active{transform: translateY(1px) scale(.99)}
+    .fabMenu{display:flex; flex-direction:column; gap:10px; align-items:flex-end}
+    .fabItem{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      border-radius: 999px;
+      padding: 10px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(11,15,20,.90);
+      box-shadow: 0 18px 50px rgba(0,0,0,.5);
+      cursor:pointer;
+      user-select:none;
+      min-height: 44px;
+    }
+    .fabItem span{font-weight:720; font-size: 12px}
+
+    .sheetBackdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      display:none;
+    }
+
+    .sheet{
+      position:fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom: calc(-100vh);
+      width:min(740px, calc(100% - 24px));
+      z-index: 95;
+      border-radius: 26px 26px 18px 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(11,15,20,.96);
+      box-shadow: 0 36px 80px rgba(0,0,0,.72);
+      padding: 14px;
+      transition: bottom .25s ease;
+    }
+    .sheet.open{bottom: calc(12px + env(safe-area-inset-bottom))}
+    .sheet header{display:flex; justify-content:space-between; align-items:center; gap:10px; padding: 4px 6px 10px 6px}
+    .sheet header h3{margin:0; font-size:14px; color:var(--text); letter-spacing:.2px}
+    .sheet .handle{
+      width: 56px; height: 5px; border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      margin: 2px auto 10px auto;
+    }
+
+    .toastWrap{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(150px + env(safe-area-inset-bottom));
+      z-index: 120;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      width:min(740px, calc(100% - 24px));
+      pointer-events:none;
+    }
+    .toast{
+      pointer-events:auto;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(11,15,20,.94);
+      box-shadow: 0 26px 70px rgba(0,0,0,.65);
+      padding: 12px 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      animation: toastIn .22s ease;
+    }
+    @keyframes toastIn{from{opacity:0; transform: translateY(8px)} to{opacity:1; transform: translateY(0)}}
+    .toast .tmsg{font-size: 12px; color: var(--text); line-height:1.3}
+    .toast .tmsg small{display:block; color:var(--muted); margin-top:3px}
+
+    .modalBackdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.58);
+      backdrop-filter: blur(8px);
+      z-index: 110;
+      display:none;
+    }
+    .modal{
+      position:fixed;
+      left:50%; top:50%;
+      transform: translate(-50%,-50%);
+      width:min(760px, calc(100% - 24px));
+      z-index: 115;
+      border-radius: 26px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(11,15,20,.96);
+      box-shadow: 0 40px 100px rgba(0,0,0,.72);
+      padding: 16px;
+      display:none;
+    }
+    .modal h3{margin:0 0 8px 0; font-size:15px}
+    .modal p{margin:0 0 10px 0; color:var(--muted); font-size:12px; line-height:1.4}
+
+    .switch{
+      width:54px; height:32px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      position:relative;
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+    .switch:before{
+      content:"";
+      position:absolute;
+      width:26px; height:26px;
+      border-radius: 999px;
+      left:3px; top:2px;
+      background: rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.10);
+      transition: left .18s ease, background .18s ease;
+    }
+    .switch.on{background: rgba(42,127,106,.18); border-color: rgba(42,127,106,.30)}
+    .switch.on:before{left:25px; background: rgba(42,127,106,.40)}
+
+    .badge{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 760;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .badge.ok{border-color: rgba(58,165,108,.25); background: rgba(58,165,108,.10)}
+    .badge.warn{border-color: rgba(166,124,45,.25); background: rgba(166,124,45,.10)}
+    .badge.danger{border-color: rgba(209,84,84,.25); background: rgba(209,84,84,.10)}
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+    }
+
+    /* Backup banner */
+    .banner{
+      margin-top: 12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(11,15,20,.82);
+      box-shadow: 0 18px 48px rgba(0,0,0,.45);
+      padding: 12px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .banner .bLeft{display:flex; flex-direction:column; gap:4px; min-width:0}
+    .banner .bTitle{font-weight:800; font-size:12px; letter-spacing:.2px}
+    .banner .bMsg{color:var(--muted); font-size:12px; line-height:1.35}
+    .banner .bActions{display:flex; gap:10px; align-items:center; flex:0 0 auto}
+    .banner.ok{border-color: rgba(58,165,108,.18); background: rgba(58,165,108,.08)}
+    .banner.warn{border-color: rgba(166,124,45,.20); background: rgba(166,124,45,.08)}
+    .banner.danger{border-color: rgba(209,84,84,.20); background: rgba(209,84,84,.08)}
+
+    .authOverlay{
+      position:fixed;
+      inset:0;
+      z-index: 200;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(42,127,106,.14), transparent 60%),
+                  radial-gradient(900px 700px at 110% 10%, rgba(43,122,164,.10), transparent 55%),
+                  linear-gradient(180deg, rgba(5,7,10,.92), rgba(5,7,10,.96));
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+    }
+    .authCard{
+      width:min(520px, 100%);
+      border-radius: 26px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(11,15,20,.92);
+      box-shadow: 0 40px 100px rgba(0,0,0,.72);
+      padding: 16px;
+    }
+    .authTop{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px}
+    .authTitle{display:flex; flex-direction:column; gap:2px}
+    .authTitle h3{margin:0; font-size:15px; letter-spacing:.2px}
+    .authTitle p{margin:0; color:var(--muted); font-size:12px}
+    .authRow{display:flex; gap:10px; align-items:center}
+    .authPin{
+      text-align:center;
+      font-weight:800;
+      letter-spacing:.35em;
+      font-size: 18px;
+    }
+
+    /* prevent long-press selection on key UI */
+    .tab,.fabPlus,.fabItem,.btn{ -webkit-user-select:none; user-select:none }
+  </style>
+</head>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="brand">Sovereign <span class="pill">v87</span></div>
+        <div class="sub">Offline-first. Single-file. No cloud. Yours.</div>
+      </div>
+      <div class="right">
+        <button class="btn" id="btnQuickBackup" title="Export backup">Backup</button>
+        <button class="btn" id="btnQuickAdd" title="Quick add">+ Entry</button>
+      </div>
+    </header>
+
+    <div class="tabbar" role="tablist" aria-label="Primary">
+      <button class="tab active" data-view="dashboard" role="tab">Dashboard</button>
+      <button class="tab" data-view="ledgers" role="tab">Ledgers</button>
+      <button class="tab" data-view="entries" role="tab">Entries</button>
+      <button class="tab" data-view="reports" role="tab">Reports</button>
+      <button class="tab" data-view="settings" role="tab">Settings</button>
+    </div>
+
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view" style="display:block">
+
+        <div id="backupBanner" class="banner hidden" role="status" aria-live="polite">
+          <div class="btxt">
+            <div class="t" id="backupBannerTitle">Backup reminder</div>
+            <div class="d" id="backupBannerDesc">Export a backup file to protect your data.</div>
+          </div>
+          <div class="bbtns">
+            <button class="btn" id="btnBannerExport">Export</button>
+            <button class="btn" id="btnBannerSnooze">Snooze</button>
+          </div>
+        </div>
+
+        <div class="hero">
+          <div class="h">
+            <div>
+              <div class="big">Net worth at a glance</div>
+              <div class="muted">Assets + Income − Expenses. (Debtors/Creditors/Fiduciary are tracked separately.)</div>
+            </div>
+            <div class="chipRow">
+              <span class="badge" id="badgeCurrency">NGN</span>
+              <span class="badge" id="badgeAutosave">Autosave ON</span>
+            </div>
+          </div>
+
+          <div class="kpiWrap">
+            <div class="kpi">
+              <div class="lab">Assets</div>
+              <div class="val" id="kpiAssets">₦0</div>
+              <div class="mini" id="kpiAssetsMini">0 ledgers</div>
+            </div>
+            <div class="kpi">
+              <div class="lab">Income</div>
+              <div class="val" id="kpiIncome">₦0</div>
+              <div class="mini">This period</div>
+            </div>
+            <div class="kpi">
+              <div class="lab">Expenses</div>
+              <div class="val" id="kpiExpenses">₦0</div>
+              <div class="mini">This period</div>
+            </div>
+            <div class="kpi">
+              <div class="lab">Net Worth</div>
+              <div class="val" id="kpiNetworth">₦0</div>
+              <div class="mini" id="kpiNWDelta">—</div>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="card">
+              <div class="h">
+                <div class="t">Quick actions</div>
+                <div class="muted">Fast capture, clean categories.</div>
+              </div>
+              <div class="row">
+                <button class="btn primary" id="btnAddAsset">Add Asset</button>
+                <button class="btn primary" id="btnAddIncome">Add Income</button>
+                <button class="btn" id="btnAddExpense">Add Expense</button>
+              </div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn" id="btnAddDebtor">Add Debtor</button>
+                <button class="btn" id="btnAddCreditor">Add Creditor</button>
+                <button class="btn" id="btnAddFid">Add Fiduciary</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="h">
+                <div class="t">Today</div>
+                <div class="muted" id="todayText">—</div>
+              </div>
+              <div class="list" id="todayList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="h">
+            <div class="t">Recent entries</div>
+            <div class="muted">Last 10 changes.</div>
+          </div>
+          <div class="list" id="recentList"></div>
+        </div>
+
+      </section>
+
+      <!-- LEDGERS -->
+      <section id="view-ledgers" class="view">
+        <div class="card">
+          <div class="h">
+            <div>
+              <div class="t">Ledgers</div>
+              <div class="muted">Flat list with drill-down. No stored totals.</div>
+            </div>
+            <div class="row">
+              <input class="inp" id="ledgerSearch" placeholder="Search ledgers..." />
+              <button class="btn" id="btnNewLedger">+ Ledger</button>
+            </div>
+          </div>
+          <div class="list" id="ledgerList"></div>
+        </div>
+      </section>
+
+      <!-- ENTRIES -->
+      <section id="view-entries" class="view">
+        <div class="card">
+          <div class="h">
+            <div>
+              <div class="t">Entries</div>
+              <div class="muted">All transactions/records across ledgers.</div>
+            </div>
+            <div class="row">
+              <input class="inp" id="entrySearch" placeholder="Search entries..." />
+              <button class="btn" id="btnNewEntry">+ Entry</button>
+            </div>
+          </div>
+          <div class="list" id="entryList"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="view-reports" class="view">
+        <div class="card">
+          <div class="h">
+            <div>
+              <div class="t">Reports</div>
+              <div class="muted">Simple totals derived from entries. No double-entry.</div>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="card">
+              <div class="h">
+                <div class="t">By type</div>
+                <div class="muted">Current period</div>
+              </div>
+              <div class="list" id="reportByType"></div>
+            </div>
+
+            <div class="card">
+              <div class="h">
+                <div class="t">By ledger</div>
+                <div class="muted">Current period</div>
+              </div>
+              <div class="list" id="reportByLedger"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="card">
+          <div class="h">
+            <div>
+              <div class="t">Settings</div>
+              <div class="muted">Offline storage in your browser (localStorage). Export backups regularly.</div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="card" style="margin:0">
+              <div class="h"><div class="t">Security</div><div class="muted">Local PIN gate.</div></div>
+              <div class="row" style="justify-content:space-between">
+                <div>
+                  <div class="t" style="font-weight:800">Require PIN on open</div>
+                  <div class="muted" style="font-size:13px">When enabled, the app opens locked until you enter your PIN.</div>
+                </div>
+                <div class="switch" id="swRequirePin" title="Toggle"></div>
+              </div>
+
+              <div style="height:10px"></div>
+
+              <div class="row">
+                <input class="inp" id="setPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Set/Change PIN (6 digits)" />
+                <button class="btn" id="btnSavePin">Save</button>
+              </div>
+
+              <div style="height:8px"></div>
+              <div class="muted" style="font-size:12px">Tip: lock happens automatically when you switch apps.</div>
+            </div>
+
+            <div class="card" style="margin:0">
+              <div class="h"><div class="t">Backups</div><div class="muted">Export a file you can keep elsewhere.</div></div>
+
+              <div class="row" style="justify-content:space-between">
+                <div>
+                  <div class="t" style="font-weight:800">Local recovery snapshots</div>
+                  <div class="muted" style="font-size:13px">Auto-saves a rolling snapshot to localStorage (same device). This is not a real backup.</div>
+                </div>
+                <div class="switch on" id="swAutoBackup" title="Toggle"></div>
+              </div>
+
+              <div style="height:10px"></div>
+
+              <div class="row">
+                <label class="muted" style="font-size:13px">Export reminder cadence</label>
+                <select class="inp" id="backupCadence">
+                  <option value="off">Off</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="biweekly">Every 2 weeks</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </div>
+
+              <div style="height:10px"></div>
+
+              <div class="row">
+                <button class="btn" id="btnExport">Export backup</button>
+                <button class="btn" id="btnImport">Import backup</button>
+                <button class="btn danger" id="btnWipe">Wipe data</button>
+              </div>
+
+              <div style="height:8px"></div>
+              <div class="muted" style="font-size:12px" id="backupStatus">Last export: never</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px">
+            <div class="h">
+              <div>
+                <div class="t">About</div>
+                <div class="muted">Single-file app. No network required.</div>
+              </div>
+              <button class="btn" id="btnAbout">Open</button>
+            </div>
+            <div class="muted" style="font-size:13px">Keyboard: <span class="kbd"><span>/</span><span>Esc</span><span>Ctrl/Cmd + K</span></span></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- AUTH (LOCK) -->
+      <section id="view-auth" class="view">
+        <div class="auth">
+          <div class="hd">
+            <div class="t">Locked</div>
+            <button class="btn" id="btnAuthClear" title="Clear">Clear</button>
+          </div>
+          <div class="bd">
+            <div class="muted" style="margin-bottom:10px">Enter your PIN to continue.</div>
+            <div class="pin">
+              <input id="authPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" />
+              <button class="btn primary" id="btnUnlock">Unlock</button>
+            </div>
+            <div style="height:10px"></div>
+            <div class="muted" style="font-size:12px">If you forget your PIN, you must wipe local data (Settings → Wipe).</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <button class="fab" id="fab" title="Add entry">
+      <span class="fabPlus">+</span>
+    </button>
+  </div>
+
+  <!-- SHEET: ADD/EDIT ENTRY -->
+  <div class="sheet" id="sheet">
+    <div class="panel">
+      <div class="ph">
+        <div>
+          <div class="t" id="sheetTitle">New Entry</div>
+          <div class="muted" id="sheetSub">Capture cleanly.</div>
+        </div>
+        <button class="btn" id="btnSheetClose">Close</button>
+      </div>
+      <div class="pb">
+        <div class="grid2">
+          <div>
+            <label class="muted" style="font-size:13px">Type</label>
+            <select class="inp" id="entryType">
+              <option value="asset">Asset</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+              <option value="debtor">Debtor</option>
+              <option value="creditor">Creditor</option>
+              <option value="fiduciary">Fiduciary</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted" style="font-size:13px">Ledger</label>
+            <select class="inp" id="entryLedger"></select>
+          </div>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <div class="grid2">
+          <div>
+            <label class="muted" style="font-size:13px">Amount (NGN)</label>
+            <input class="inp" id="entryAmount" inputmode="decimal" placeholder="0" />
+          </div>
+          <div>
+            <label class="muted" style="font-size:13px">Date</label>
+            <input class="inp" id="entryDate" type="date" />
+          </div>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <label class="muted" style="font-size:13px">Note</label>
+        <textarea class="inp" id="entryNote" rows="3" placeholder="Optional..."></textarea>
+
+        <div style="height:12px"></div>
+
+        <div class="row" style="justify-content:space-between">
+          <button class="btn danger" id="btnDeleteEntry" style="display:none">Delete</button>
+          <div class="row">
+            <button class="btn" id="btnCancel">Cancel</button>
+            <button class="btn primary" id="btnSaveEntry">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT -->
+  <div class="modal" id="modalImport">
+    <div class="mcard">
+      <div class="mh">
+        <div>
+          <div class="t">Import backup</div>
+          <div class="muted">This will replace your current data.</div>
+        </div>
+        <button class="btn" data-close="modalImport">Close</button>
+      </div>
+      <div class="mb">
+        <input class="inp" id="importFile" type="file" accept="application/json" />
+        <div style="height:10px"></div>
+        <button class="btn primary" id="btnDoImport">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ABOUT -->
+  <div class="modal" id="modalAbout">
+    <div class="mcard">
+      <div class="mh">
+        <div>
+          <div class="t">About Sovereign</div>
+          <div class="muted">A personal, offline net worth tracker.</div>
+        </div>
+        <button class="btn" data-close="modalAbout">Close</button>
+      </div>
+      <div class="mb">
+        <div class="muted" style="font-size:13px; line-height:1.55">
+          <p><b>Data lives on this device only.</b> Export backups if you care about recovery.</p>
+          <p><b>Net worth:</b> Assets + Income − Expenses.</p>
+          <p><b>Debtors/Creditors/Fiduciary</b> are tracked separately and do not affect net worth.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  ;(() => {
+    'use strict'
+
+    // ---- Helpers
+    const $ = (sel, root=document) => root.querySelector(sel)
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel))
+    const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16)
+    const clamp = (n,min,max) => Math.min(max, Math.max(min, n))
+
+    const LS_KEY = 'sv87_state_v1'
+    const SNAP_KEY = 'sv87_snapshots_v1'
+
+    const CADENCE_MS = {
+      off: 0,
+      daily: 24*60*60*1000,
+      weekly: 7*24*60*60*1000,
+      monthly: 30*24*60*60*1000,
+      quarterly: 90*24*60*60*1000,
+    }
+
+    function nowTs(){ return Date.now() }
+    function fmtDate(ts){
+      if(!ts) return '—'
+      try{
+        const d = new Date(ts)
+        return d.toLocaleString(undefined, { year:'numeric', month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' })
+      }catch{ return '—' }
+    }
+
+    function safeJsonParse(str, fallback){
+      try{ return JSON.parse(str) }catch{ return fallback }
+    }
+
+    function money(n, currency='NGN'){
+      const v = Number(n||0)
+      try{
+        return new Intl.NumberFormat(undefined, { style:'currency', currency, maximumFractionDigits: 2 }).format(v)
+      }catch{
+        // fallback
+        return (currency==='NGN' ? '₦' : '') + v.toFixed(2)
+      }
+    }
+
+    async function hashPin(pin){
+      const salt = 'sv87|pin|v1|'
+      const text = salt + String(pin)
+      const enc = new TextEncoder().encode(text)
+      if (globalThis.crypto?.subtle?.digest){
+        const buf = await crypto.subtle.digest('SHA-256', enc)
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('')
+      }
+      // non-reversible fallback (weak, but better than plain)
+      let h = 2166136261 >>> 0
+      for (const b of enc){
+        h ^= b
+        h = Math.imul(h, 16777619) >>> 0
+      }
+      return ('fnv1a-' + h.toString(16).padStart(8,'0'))
+    }
+
+    function downloadText(filename, text, mime='application/json'){
+      const blob = new Blob([text], {type: mime})
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(()=>URL.revokeObjectURL(url), 10_000)
+    }
+
+    function readFileAsText(file){
+      return new Promise((resolve, reject)=>{
+        const fr = new FileReader()
+        fr.onload = () => resolve(String(fr.result||''))
+        fr.onerror = () => reject(fr.error)
+        fr.readAsText(file)
+      })
+    }
+
+    function toast(msg, kind='info'){
+      el.toast.textContent = msg
+      el.toast.classList.remove('success','danger')
+      if (kind==='success') el.toast.classList.add('success')
+      if (kind==='danger') el.toast.classList.add('danger')
+      el.toast.classList.add('show')
+      clearTimeout(toast._t)
+      toast._t = setTimeout(()=> el.toast.classList.remove('show'), 2500)
+    }
+
+    // ---- State
+    const defaults = () => ({
+      version: 1,
+      ledgers: [],
+      entries: [],
+      settings: {
+        currency: 'NGN',
+        roundTo: 0,
+        requirePin: false,
+        pinHash: '',
+        backupCadence: 'weekly',
+        lastManualBackupTs: 0,
+        lastReminderTs: 0,
+        backupSnoozeUntil: 0,
+        autosaveSnapshots: true,
+      }
+    })
+
+    function normalizeState(s){
+      const d = defaults()
+      const out = Object.assign(d, s||{})
+      out.ledgers = Array.isArray(out.ledgers) ? out.ledgers : []
+      out.entries = Array.isArray(out.entries) ? out.entries : []
+      out.settings = Object.assign(d.settings, out.settings||{})
+
+      // sanity
+      if(!CADENCE_MS[out.settings.backupCadence]) out.settings.backupCadence = 'weekly'
+      out.settings.roundTo = clamp(Number(out.settings.roundTo||0), 0, 2)
+      out.settings.currency = String(out.settings.currency||'NGN').toUpperCase().slice(0,3)
+
+      return out
+    }
+
+    function loadState(){
+      const raw = localStorage.getItem(LS_KEY)
+      const s = safeJsonParse(raw, null)
+      return normalizeState(s)
+    }
+
+    function saveState(){
+      localStorage.setItem(LS_KEY, JSON.stringify(state))
+      updateBackupBanner()
+    }
+
+    // snapshots: lightweight local recovery points (not a replacement for export)
+    function loadSnapshots(){
+      return safeJsonParse(localStorage.getItem(SNAP_KEY), [])
+    }
+
+    function saveSnapshots(list){
+      localStorage.setItem(SNAP_KEY, JSON.stringify(list))
+    }
+
+    function takeSnapshot(){
+      if(!state.settings.autosaveSnapshots) return
+      const snap = {
+        ts: nowTs(),
+        state: {
+          version: state.version,
+          ledgers: state.ledgers,
+          entries: state.entries,
+          settings: Object.assign({}, state.settings, { pinHash:'', requirePin:false })
+        }
+      }
+      const snaps = loadSnapshots()
+      snaps.unshift(snap)
+      while(snaps.length > 10) snaps.pop()
+      saveSnapshots(snaps)
+      el.lastAutoBackup.textContent = fmtDate(snap.ts)
+    }
+
+    // ---- Session lock
+    const session = {
+      unlocked: false,
+      failed: 0,
+      lockUntil: 0,
+    }
+
+    function lockRequired(){
+      return !!(state.settings.requirePin && state.settings.pinHash)
+    }
+
+    function isLocked(){
+      if(!lockRequired()) return false
+      return !session.unlocked
+    }
+
+    function lockNow(silent=false){
+      if(!lockRequired()) return
+      session.unlocked = false
+      if(!silent){
+        toast('Locked', 'info')
+      }
+      showView('auth', {force:true})
+      el.authPin.value = ''
+      el.authPin.focus()
+    }
+
+    async function tryUnlock(){
+      if(!lockRequired()){
+        session.unlocked = true
+        showView('dashboard', {force:true})
+        return
+      }
+
+      const now = nowTs()
+      if(session.lockUntil && now < session.lockUntil){
+        const secs = Math.ceil((session.lockUntil - now)/1000)
+        toast(`Too many attempts. Try again in ${secs}s.`, 'danger')
+        return
+      }
+
+      const pin = String(el.authPin.value||'').trim()
+      if(!/^\d{6}$/.test(pin)){
+        toast('Enter your 6‑digit PIN.', 'danger')
+        return
+      }
+
+      const h = await hashPin(pin)
+      if(h === state.settings.pinHash){
+        session.unlocked = true
+        session.failed = 0
+        session.lockUntil = 0
+        el.authPin.value = ''
+        toast('Unlocked', 'success')
+        showView('dashboard', {force:true})
+        return
+      }
+
+      session.failed += 1
+      toast('Incorrect PIN.', 'danger')
+      if(session.failed >= 5){
+        session.lockUntil = now + 30_000
+        session.failed = 0
+        toast('Too many attempts. Locked for 30s.', 'danger')
+      }
+    }
+
+    // ---- Calculations
+    function ledgerById(id){
+      return state.ledgers.find(l => l.id === id) || null
+    }
+
+    function activeEntries(){
+      return state.entries.filter(e => !e.deleted)
+    }
+
+    function ledgerBalance(ledger){
+      const es = activeEntries().filter(e => e.ledgerId === ledger.id)
+      let inc = 0, out = 0
+      for (const e of es){
+        const amt = Number(e.amount||0)
+        if(e.kind === 'in') inc += amt
+        else out += amt
+      }
+      if(ledger.type === 'expense') return out - inc
+      return inc - out
+    }
+
+    function totals(){
+      let assets = 0, liabilities = 0, income = 0, expense = 0
+      let debtors = 0, creditors = 0, fiduciary = 0
+
+      for (const l of state.ledgers){
+        const b = ledgerBalance(l)
+        if(l.type === 'asset') assets += b
+        else if(l.type === 'liability') liabilities += b
+        else if(l.type === 'income') income += b
+        else if(l.type === 'expense') expense += b
+        else if(l.type === 'debtor') debtors += b
+        else if(l.type === 'creditor') creditors += b
+        else if(l.type === 'fiduciary') fiduciary += b
+      }
+
+      const netWorth = assets + income - expense - liabilities
+      return { assets, liabilities, income, expense, debtors, creditors, fiduciary, netWorth }
+    }
+
+    // ---- Backup banner
+    function backupStatus(){
+      const entriesCount = activeEntries().length
+      if(entriesCount === 0) return {show:false}
+
+      const cadence = state.settings.backupCadence
+      const interval = CADENCE_MS[cadence] || CADENCE_MS.weekly
+      const last = Number(state.settings.lastManualBackupTs||0)
+      const now = nowTs()
+
+      if(state.settings.backupSnoozeUntil && now < state.settings.backupSnoozeUntil){
+        return {show:false}
+      }
+
+      if(!last){
+        return {
+          show:true,
+          title:'No exported backup yet',
+          desc:'Export a backup file now. If you lose this device/browser data, that export is your recovery point.',
+          severity:'warn',
+          due:true
+        }
+      }
+
+      if(cadence === 'off'){
+        // still show a gentle nudge if last export is very old
+        const staleMs = 60*24*60*60*1000 // 60 days
+        if(now - last > staleMs){
+          return {
+            show:true,
+            title:'Backup is stale',
+            desc:`Last export: ${fmtDate(last)}. Consider exporting a fresh backup.`,
+            severity:'warn',
+            due:true
+          }
+        }
+        return {show:false}
+      }
+
+      const due = (now - last) >= interval
+      if(!due) return {show:false}
+
+      return {
+        show:true,
+        title:'Backup reminder',
+        desc:`Backup is due (${cadence}). Last export: ${fmtDate(last)}.`,
+        severity:'warn',
+        due:true
+      }
+    }
+
+    function updateBackupBanner(){
+      if(!el.backupBanner) return
+      const st = backupStatus()
+      if(!st.show){
+        el.backupBanner.classList.add('hidden')
+        return
+      }
+
+      el.backupBannerTitle.textContent = st.title
+      el.backupBannerDesc.textContent = st.desc
+      el.backupBanner.classList.remove('hidden')
+
+      // optional toast nudge (throttled)
+      const now = nowTs()
+      const lastToast = Number(state.settings.lastReminderTs||0)
+      if(now - lastToast > 24*60*60*1000){
+        state.settings.lastReminderTs = now
+        localStorage.setItem(LS_KEY, JSON.stringify(state))
+        toast(st.title, 'info')
+      }
+    }
+
+    // ---- UI render
+    function populateLedgerSelects(){
+      const ledgers = state.ledgers.slice().sort((a,b)=> (a.name||'').localeCompare(b.name||''))
+      const opts = (includeAll=false) => {
+        const frag = document.createDocumentFragment()
+        if(includeAll){
+          const o = document.createElement('option')
+          o.value = 'all'
+          o.textContent = 'All ledgers'
+          frag.appendChild(o)
+        }
+        for(const l of ledgers){
+          const o = document.createElement('option')
+          o.value = l.id
+          o.textContent = `${l.name} (${l.type})`
+          frag.appendChild(o)
+        }
+        return frag
+      }
+
+      el.sheetLedger.innerHTML = ''
+      el.sheetLedger.appendChild(opts(false))
+
+      el.filterEntryLedger.innerHTML = ''
+      el.filterEntryLedger.appendChild(opts(true))
+
+      el.reportLedgerList.innerHTML = ''
+      for(const l of ledgers){
+        const row = document.createElement('div')
+        row.className = 'line'
+        const b = ledgerBalance(l)
+        row.innerHTML = `<div class="name">${escapeHtml(l.name)} <span class="tag">${escapeHtml(l.type)}</span></div><div class="amt">${money(b, state.settings.currency)}</div>`
+        el.reportLedgerList.appendChild(row)
+      }
+    }
+
+    function escapeHtml(s){
+      return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+    }
+
+    function renderDashboard(){
+      const t = totals()
+      el.netWorth.textContent = money(t.netWorth, state.settings.currency)
+      el.totalAssets.textContent = money(t.assets, state.settings.currency)
+      el.totalLiabilities.textContent = money(t.liabilities, state.settings.currency)
+      el.totalIncome.textContent = money(t.income, state.settings.currency)
+      el.totalExpenses.textContent = money(t.expense, state.settings.currency)
+      el.totalDebtors.textContent = money(t.debtors, state.settings.currency)
+      el.totalCreditors.textContent = money(t.creditors, state.settings.currency)
+      el.totalFiduciary.textContent = money(t.fiduciary, state.settings.currency)
+
+      el.lastManualBackup.textContent = fmtDate(state.settings.lastManualBackupTs)
+
+      // show backup banner
+      updateBackupBanner()
+
+      // preview: top 5 ledgers
+      const ledgers = state.ledgers.slice().sort((a,b)=> Math.abs(ledgerBalance(b)) - Math.abs(ledgerBalance(a))).slice(0,5)
+      el.ledgerPreview.innerHTML = ledgers.map(l => {
+        const b = ledgerBalance(l)
+        return `<div class="li" data-ledger="${l.id}"><div class="n">${escapeHtml(l.name)} <span class="tag">${escapeHtml(l.type)}</span></div><div class="v">${money(b, state.settings.currency)}</div></div>`
+      }).join('') || `<div class="muted">No ledgers yet. Create one to begin.</div>`
+
+      const ents = activeEntries().slice().sort((a,b)=> (b.ts||0) - (a.ts||0)).slice(0,8)
+      el.entryPreview.innerHTML = ents.map(e => {
+        const l = ledgerById(e.ledgerId)
+        const name = l? l.name : 'Unknown'
+        const sign = (e.kind==='in' ? '+' : '-')
+        return `<div class="li" data-entry="${e.id}"><div class="n">${escapeHtml(name)} <span class="tag">${escapeHtml(e.kind)}</span></div><div class="v">${sign}${money(e.amount, state.settings.currency)}</div></div>`
+      }).join('') || `<div class="muted">No entries yet. Add one.</div>`
+    }
+
+    function renderLedgers(){
+      const ledgers = state.ledgers.slice().sort((a,b)=> (a.name||'').localeCompare(b.name||''))
+      el.ledgerList.innerHTML = ledgers.map(l => {
+        const b = ledgerBalance(l)
+        return `<div class="li" data-ledger="${l.id}">
+          <div class="n">${escapeHtml(l.name)} <span class="tag">${escapeHtml(l.type)}</span></div>
+          <div class="v">${money(b, state.settings.currency)}</div>
+        </div>`
+      }).join('') || `<div class="muted">No ledgers yet.</div>`
+    }
+
+    function renderEntries(){
+      const type = el.filterEntryType.value
+      const ledger = el.filterEntryLedger.value
+      let ents = activeEntries().slice().sort((a,b)=> (b.ts||0) - (a.ts||0))
+
+      if(type !== 'all'){
+        ents = ents.filter(e => {
+          const l = ledgerById(e.ledgerId)
+          return l && l.type === type
+        })
+      }
+      if(ledger !== 'all'){
+        ents = ents.filter(e => e.ledgerId === ledger)
+      }
+
+      el.entryList.innerHTML = ents.map(e => {
+        const l = ledgerById(e.ledgerId)
+        const lname = l? l.name : 'Unknown'
+        const sign = (e.kind==='in' ? '+' : '-')
+        const note = e.note ? escapeHtml(e.note) : '<span class="muted">(no note)</span>'
+        return `<div class="li" data-entry="${e.id}">
+          <div class="n">${escapeHtml(lname)} <span class="tag">${escapeHtml(e.kind)}</span> <span class="tag">${fmtDate(e.ts)}</span></div>
+          <div class="v">${sign}${money(e.amount, state.settings.currency)}</div>
+          <div class="m">${note}</div>
+        </div>`
+      }).join('') || `<div class="muted">No entries found.</div>`
+    }
+
+    function renderReports(){
+      const byType = { asset:0, liability:0, income:0, expense:0, debtor:0, creditor:0, fiduciary:0 }
+      for(const l of state.ledgers){
+        byType[l.type] = (byType[l.type]||0) + ledgerBalance(l)
+      }
+      el.reportTypeList.innerHTML = Object.keys(byType).map(k => {
+        return `<div class="line"><div class="name">${escapeHtml(k)}</div><div class="amt">${money(byType[k], state.settings.currency)}</div></div>`
+      }).join('')
+    }
+
+    function renderSettings(){
+      el.currency.value = state.settings.currency
+      el.roundTo.value = String(state.settings.roundTo)
+      el.requirePin.checked = !!state.settings.requirePin
+      el.backupCadence.value = state.settings.backupCadence
+      el.autosaveSnapshots.checked = !!state.settings.autosaveSnapshots
+
+      // derived
+      el.pinStatus.textContent = (state.settings.pinHash ? 'PIN set' : 'No PIN set')
+      el.lastManualBackup.textContent = fmtDate(state.settings.lastManualBackupTs)
+
+      // lock now button
+      el.btnLockNow.disabled = !lockRequired()
+    }
+
+    function renderAll(){
+      populateLedgerSelects()
+      renderDashboard()
+      renderLedgers()
+      renderEntries()
+      renderReports()
+      renderSettings()
+    }
+
+    // ---- Views
+    const views = ['dashboard','ledgers','entries','reports','settings','auth']
+
+    function showView(name, opts={}){
+      if(!opts.force && name !== 'auth' && isLocked()){
+        name = 'auth'
+      }
+
+      for(const v of views){
+        const pane = el[`view_${v}`]
+        if(!pane) continue
+        pane.classList.toggle('hidden', v !== name)
+      }
+
+      $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === name))
+
+      if(name === 'auth'){
+        el.authPin.value = ''
+        setTimeout(()=>el.authPin.focus(), 50)
+      }
+
+      // refresh banner on key views
+      if(name === 'dashboard' || name === 'settings') updateBackupBanner()
+    }
+
+    // ---- Ledger modal
+    function openAddLedgerModal(presetType=null){
+      el.addLedgerModal.classList.add('show')
+      el.ledgerName.value = ''
+      if(presetType) el.ledgerType.value = presetType
+      el.ledgerName.focus()
+    }
+
+    function closeAddLedgerModal(){
+      el.addLedgerModal.classList.remove('show')
+    }
+
+    function createLedger(){
+      const name = String(el.ledgerName.value||'').trim()
+      const type = el.ledgerType.value
+      if(!name){ toast('Ledger name required', 'danger'); return }
+      const ledger = { id: uid(), name, type, createdAt: nowTs() }
+      state.ledgers.push(ledger)
+      saveState()
+      renderAll()
+      closeAddLedgerModal()
+      toast('Ledger created', 'success')
+    }
+
+    // ---- Entry sheet
+    const sheet = { editingId: null }
+
+    function openSheetForNew(ledgerId=null, kind='out'){
+      if(isLocked()) { showView('auth'); return }
+      sheet.editingId = null
+      el.sheetTitle.textContent = 'New entry'
+      el.btnDeleteEntry.classList.add('hidden')
+
+      if(ledgerId) el.sheetLedger.value = ledgerId
+      else if(state.ledgers[0]) el.sheetLedger.value = state.ledgers[0].id
+
+      el.sheetKind.value = kind
+      el.sheetAmount.value = ''
+      el.sheetNote.value = ''
+      el.sheetTags.value = ''
+      el.sheet.classList.add('show')
+      el.sheetAmount.focus()
+    }
+
+    function openSheetForEdit(entryId){
+      if(isLocked()) { showView('auth'); return }
+      const e = state.entries.find(x => x.id === entryId)
+      if(!e) return
+      sheet.editingId = entryId
+      el.sheetTitle.textContent = 'Edit entry'
+      el.btnDeleteEntry.classList.remove('hidden')
+      el.sheetLedger.value = e.ledgerId
+      el.sheetKind.value = e.kind
+      el.sheetAmount.value = String(e.amount)
+      el.sheetNote.value = e.note || ''
+      el.sheetTags.value = (e.tags||[]).join(', ')
+      el.sheet.classList.add('show')
+      el.sheetAmount.focus()
+    }
+
+    function closeSheet(){
+      el.sheet.classList.remove('show')
+    }
+
+    function parseTags(str){
+      return String(str||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,12)
+    }
+
+    function saveEntry(){
+      const ledgerId = el.sheetLedger.value
+      const ledger = ledgerById(ledgerId)
+      if(!ledger){ toast('Select a ledger', 'danger'); return }
+      const kind = el.sheetKind.value
+      const amt = Number(el.sheetAmount.value||0)
+      if(!(amt > 0)) { toast('Amount must be greater than 0', 'danger'); return }
+
+      const entry = {
+        id: sheet.editingId || uid(),
+        ts: nowTs(),
+        ledgerId,
+        kind,
+        amount: round(amt),
+        note: String(el.sheetNote.value||'').trim(),
+        tags: parseTags(el.sheetTags.value),
+        deleted: false,
+      }
+
+      if(sheet.editingId){
+        const idx = state.entries.findIndex(x => x.id === sheet.editingId)
+        if(idx >= 0) state.entries[idx] = Object.assign({}, state.entries[idx], entry)
+      }else{
+        state.entries.push(entry)
+      }
+
+      saveState()
+      renderAll()
+      closeSheet()
+      toast('Saved', 'success')
+    }
+
+    function deleteEntry(){
+      if(!sheet.editingId) return
+      if(!confirm('Delete this entry?')) return
+      const e = state.entries.find(x => x.id === sheet.editingId)
+      if(e){ e.deleted = true }
+      saveState()
+      renderAll()
+      closeSheet()
+      toast('Deleted', 'success')
+    }
+
+    function round(n){
+      const p = Math.pow(10, Number(state.settings.roundTo||0))
+      return Math.round(n*p)/p
+    }
+
+    // ---- Backup / Restore
+    function exportBackup(){
+      const payload = {
+        meta: {
+          app: 'Sovereign v87',
+          exportedAt: nowTs(),
+        },
+        data: state,
+      }
+      const date = new Date(payload.meta.exportedAt)
+      const stamp = date.toISOString().slice(0,10)
+      downloadText(`sovereign_v87_backup_${stamp}.json`, JSON.stringify(payload, null, 2))
+
+      state.settings.lastManualBackupTs = payload.meta.exportedAt
+      state.settings.lastReminderTs = 0
+      state.settings.backupSnoozeUntil = 0
+      saveState()
+      renderAll()
+      toast('Backup exported', 'success')
+    }
+
+    async function importBackupFile(file){
+      const text = await readFileAsText(file)
+      const parsed = safeJsonParse(text, null)
+      let next = null
+      if(parsed && parsed.data){ next = parsed.data }
+      else if(parsed && parsed.version){ next = parsed }
+      if(!next){ toast('Invalid backup file', 'danger'); return }
+
+      // keep current PIN policy unless backup explicitly includes it
+      const keepPin = state.settings.pinHash && state.settings.requirePin
+      state = normalizeState(next)
+      if(keepPin && !state.settings.pinHash){
+        // preserve current lock
+        state.settings.pinHash = prevPin.pinHash
+        state.settings.requirePin = prevPin.requirePin
+      }
+
+      saveState()
+      session.unlocked = !lockRequired()
+      renderAll()
+      showView(isLocked() ? 'auth' : 'dashboard', {force:true})
+      toast('Backup imported', 'success')
+    }
+
+    function wipeData(){
+      if(!confirm('This will permanently delete all data on this device/browser. Continue?')) return
+      localStorage.removeItem(LS_KEY)
+      localStorage.removeItem(SNAP_KEY)
+      state = normalizeState(null)
+      session.unlocked = !lockRequired()
+      renderAll()
+      showView('dashboard', {force:true})
+      toast('Wiped', 'success')
+    }
+
+    function restoreFromSnapshot(ts){
+      const snaps = loadSnapshots()
+      const snap = snaps.find(s => s.ts === ts)
+      if(!snap) return
+      if(!confirm('Restore this snapshot? Current data will be replaced.')) return
+      state = normalizeState(snap.state)
+      saveState()
+      session.unlocked = !lockRequired()
+      renderAll()
+      showView(isLocked() ? 'auth' : 'dashboard', {force:true})
+      toast('Snapshot restored', 'success')
+    }
+
+    // ---- Snapshots list
+    function renderSnapshots(){
+      const snaps = loadSnapshots()
+      el.snapshotList.innerHTML = snaps.map(s => {
+        return `<div class="li" data-snap="${s.ts}"><div class="n">${fmtDate(s.ts)}</div><div class="v">Restore</div></div>`
+      }).join('') || `<div class="muted">No snapshots yet.</div>`
+    }
+
+    // ---- PIN settings
+    async function setPin(){
+      const pin = String(el.setPin.value||'').trim()
+      if(!/^\d{6}$/.test(pin)){
+        toast('PIN must be 6 digits.', 'danger')
+        return
+      }
+      const h = await hashPin(pin)
+      state.settings.pinHash = h
+      state.settings.requirePin = true
+      el.requirePin.checked = true
+      el.setPin.value = ''
+      saveState()
+      renderSettings()
+      toast('PIN set', 'success')
+      lockNow(true)
+    }
+
+    function toggleRequirePin(){
+      const want = !!el.requirePin.checked
+      if(want){
+        if(!state.settings.pinHash){
+          el.requirePin.checked = false
+          toast('Set a PIN first.', 'danger')
+          return
+        }
+        state.settings.requirePin = true
+        saveState()
+        renderSettings()
+        lockNow(true)
+      }else{
+        state.settings.requirePin = false
+        saveState()
+        renderSettings()
+        session.unlocked = true
+        toast('PIN lock disabled', 'success')
+      }
+    }
+
+    // preserve old pin if import tries to drop it
+    const prevPin = { pinHash:'', requirePin:false }
+
+    // ---- About / Modals
+    function openModal(modal){ modal.classList.add('show') }
+    function closeModal(modal){ modal.classList.remove('show') }
+
+    // ---- Manifest + SW (no huge data URIs)
+    function installManifest(){
+      // Use external manifest.json (repo file)
+      let link = document.querySelector('link[rel="manifest"]');
+      if(!link){
+        link = document.createElement('link');
+        link.rel = 'manifest';
+        document.head.appendChild(link);
+      }
+      link.href = './manifest.json';
+      return;
+
+      const manifest = {
+        name: 'Sovereign v87',
+        short_name: 'Sovereign',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#05070a',
+        theme_color: '#2A7F6A',
+        icons: []
+      }
+      const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'})
+      const url = URL.createObjectURL(blob)
+      let link = document.querySelector('link[rel="manifest"]')
+      if(!link){
+        link = document.createElement('link')
+        link.rel = 'manifest'
+        document.head.appendChild(link)
+      }
+      link.href = url
+    }
+
+    // ---- Bindings
+    const el = {
+      view_dashboard: $('#view-dashboard'),
+      view_ledgers: $('#view-ledgers'),
+      view_entries: $('#view-entries'),
+      view_reports: $('#view-reports'),
+      view_settings: $('#view-settings'),
+      view_auth: $('#view-auth'),
+
+      netWorth: $('#netWorth'),
+      totalAssets: $('#totalAssets'),
+      totalLiabilities: $('#totalLiabilities'),
+      totalIncome: $('#totalIncome'),
+      totalExpenses: $('#totalExpenses'),
+      totalDebtors: $('#totalDebtors'),
+      totalCreditors: $('#totalCreditors'),
+      totalFiduciary: $('#totalFiduciary'),
+
+      ledgerPreview: $('#ledgerPreview'),
+      entryPreview: $('#entryPreview'),
+
+      ledgerList: $('#ledgerList'),
+      entryList: $('#entryList'),
+
+      reportTypeList: $('#reportTypeList'),
+      reportLedgerList: $('#reportLedgerList'),
+
+      currency: $('#currency'),
+      roundTo: $('#roundTo'),
+      requirePin: $('#requirePin'),
+      setPin: $('#setPin'),
+      btnSetPin: $('#btnSetPin'),
+      pinStatus: $('#pinStatus'),
+      backupCadence: $('#backupCadence'),
+      autosaveSnapshots: $('#autosaveSnapshots'),
+      lastManualBackup: $('#lastManualBackup'),
+      lastAutoBackup: $('#lastAutoBackup'),
+      snapshotList: $('#snapshotList'),
+
+      btnQuickBackup: $('#btnQuickBackup'),
+      btnQuickAdd: $('#btnQuickAdd'),
+
+      btnAddLedger: $('#btnAddLedger'),
+      btnAddAsset: $('#btnAddAsset'),
+      btnAddLiability: $('#btnAddLiability'),
+      btnAddIncome: $('#btnAddIncome'),
+      btnAddExpense: $('#btnAddExpense'),
+
+      btnExport: $('#btnExport'),
+      btnImport: $('#btnImport'),
+      btnWipe: $('#btnWipe'),
+      btnAbout: $('#btnAbout'),
+      btnRestoreSnapshot: $('#btnRestoreSnapshot'),
+      btnLockNow: $('#btnLockNow'),
+
+      addLedgerModal: $('#addLedgerModal'),
+      ledgerName: $('#ledgerName'),
+      ledgerType: $('#ledgerType'),
+      btnCreateLedger: $('#btnCreateLedger'),
+      btnCloseLedgerModal: $('#btnCloseLedgerModal'),
+
+      importModal: $('#importModal'),
+      importFile: $('#importFile'),
+      btnDoImport: $('#btnDoImport'),
+      btnCloseImport: $('#btnCloseImport'),
+
+      aboutModal: $('#aboutModal'),
+      btnCloseAbout: $('#btnCloseAbout'),
+
+      sheet: $('#sheet'),
+      sheetTitle: $('#sheetTitle'),
+      sheetLedger: $('#sheetLedger'),
+      sheetKind: $('#sheetKind'),
+      sheetAmount: $('#sheetAmount'),
+      sheetNote: $('#sheetNote'),
+      sheetTags: $('#sheetTags'),
+      btnSaveEntry: $('#btnSaveEntry'),
+      btnCancelSheet: $('#btnCancelSheet'),
+      btnDeleteEntry: $('#btnDeleteEntry'),
+
+      filterEntryType: $('#filterEntryType'),
+      filterEntryLedger: $('#filterEntryLedger'),
+
+      authPin: $('#authPin'),
+      btnUnlock: $('#btnUnlock'),
+      authClear: $('#authClear'),
+
+      toast: $('#toast'),
+
+      backupBanner: $('#backupBanner'),
+      backupBannerTitle: $('#backupBannerTitle'),
+      backupBannerDesc: $('#backupBannerDesc'),
+      btnBannerBackup: $('#btnBannerBackup'),
+      btnBannerSnooze: $('#btnBannerSnooze'),
+    }
+
+    let state = loadState()
+    prevPin.pinHash = state.settings.pinHash
+    prevPin.requirePin = state.settings.requirePin
+
+    // ---- Events
+    $$('.tab').forEach(t => {
+      t.addEventListener('click', () => showView(t.dataset.view))
+    })
+
+    el.btnQuickBackup.addEventListener('click', () => exportBackup())
+    el.btnQuickAdd.addEventListener('click', () => openSheetForNew(null, 'out'))
+
+    el.btnAddLedger.addEventListener('click', () => openAddLedgerModal())
+    el.btnAddAsset.addEventListener('click', () => openAddLedgerModal('asset'))
+    el.btnAddLiability.addEventListener('click', () => openAddLedgerModal('liability'))
+    el.btnAddIncome.addEventListener('click', () => openAddLedgerModal('income'))
+    el.btnAddExpense.addEventListener('click', () => openAddLedgerModal('expense'))
+
+    el.btnCreateLedger.addEventListener('click', createLedger)
+    el.btnCloseLedgerModal.addEventListener('click', closeAddLedgerModal)
+    el.addLedgerModal.addEventListener('click', (e)=>{ if(e.target===el.addLedgerModal) closeAddLedgerModal() })
+
+    el.btnSaveEntry.addEventListener('click', saveEntry)
+    el.btnCancelSheet.addEventListener('click', closeSheet)
+    el.btnDeleteEntry.addEventListener('click', deleteEntry)
+    el.sheet.addEventListener('click', (e)=>{ if(e.target===el.sheet) closeSheet() })
+
+    el.filterEntryType.addEventListener('change', renderEntries)
+    el.filterEntryLedger.addEventListener('change', renderEntries)
+
+    el.btnExport.addEventListener('click', exportBackup)
+    el.btnImport.addEventListener('click', () => openModal(el.importModal))
+    el.btnCloseImport.addEventListener('click', () => closeModal(el.importModal))
+    el.btnDoImport.addEventListener('click', async () => {
+      const f = el.importFile.files && el.importFile.files[0]
+      if(!f){ toast('Choose a file first', 'danger'); return }
+      closeModal(el.importModal)
+      await importBackupFile(f)
+      el.importFile.value = ''
+    })
+    el.importModal.addEventListener('click', (e)=>{ if(e.target===el.importModal) closeModal(el.importModal) })
+
+    el.btnWipe.addEventListener('click', wipeData)
+
+    el.btnAbout.addEventListener('click', () => openModal(el.aboutModal))
+    el.btnCloseAbout.addEventListener('click', () => closeModal(el.aboutModal))
+    el.aboutModal.addEventListener('click', (e)=>{ if(e.target===el.aboutModal) closeModal(el.aboutModal) })
+
+    el.currency.addEventListener('change', () => { state.settings.currency = el.currency.value; saveState(); renderAll() })
+    el.roundTo.addEventListener('change', () => { state.settings.roundTo = Number(el.roundTo.value||0); saveState(); renderAll() })
+
+    el.backupCadence.addEventListener('change', () => { state.settings.backupCadence = el.backupCadence.value; saveState(); renderAll() })
+    el.autosaveSnapshots.addEventListener('change', () => { state.settings.autosaveSnapshots = !!el.autosaveSnapshots.checked; saveState(); renderAll() })
+
+    el.btnSetPin.addEventListener('click', setPin)
+    el.requirePin.addEventListener('change', toggleRequirePin)
+
+    el.btnLockNow.addEventListener('click', () => lockNow(false))
+
+    el.btnRestoreSnapshot.addEventListener('click', () => {
+      renderSnapshots()
+      toast('Tap a snapshot to restore', 'info')
+    })
+
+    el.snapshotList.addEventListener('click', (e)=>{
+      const row = e.target.closest('[data-snap]')
+      if(!row) return
+      const ts = Number(row.dataset.snap)
+      restoreFromSnapshot(ts)
+    })
+
+    // list clicks
+    function handleListClick(e){
+      const ledgerRow = e.target.closest('[data-ledger]')
+      if(ledgerRow){
+        const id = ledgerRow.dataset.ledger
+        // open entry sheet for that ledger
+        openSheetForNew(id, 'out')
+        return
+      }
+      const entryRow = e.target.closest('[data-entry]')
+      if(entryRow){
+        openSheetForEdit(entryRow.dataset.entry)
+        return
+      }
+    }
+    el.ledgerList.addEventListener('click', handleListClick)
+    el.ledgerPreview.addEventListener('click', handleListClick)
+    el.entryList.addEventListener('click', handleListClick)
+    el.entryPreview.addEventListener('click', handleListClick)
+
+    // auth
+    el.btnUnlock.addEventListener('click', tryUnlock)
+    el.authPin.addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryUnlock() })
+    el.authClear.addEventListener('click', ()=>{ el.authPin.value=''; el.authPin.focus(); toast('Cleared', 'info') })
+
+    // backup banner
+    el.btnBannerBackup.addEventListener('click', exportBackup)
+    el.btnBannerSnooze.addEventListener('click', ()=>{
+      state.settings.backupSnoozeUntil = nowTs() + 24*60*60*1000
+      saveState()
+      updateBackupBanner()
+      toast('Snoozed for 24 hours', 'success')
+    })
+
+    // lock on background
+    document.addEventListener('visibilitychange', ()=>{
+      if(!lockRequired()) return
+      if(document.hidden){
+        session.unlocked = false
+      }else{
+        if(isLocked()) showView('auth', {force:true})
+      }
+    })
+
+    // Periodic snapshot (15 minutes)
+    setInterval(() => {
+      takeSnapshot()
+    }, 15*60*1000)
+
+    // Initial boot
+    function boot(){
+      installManifest()
+      renderAll()
+
+      // set last auto backup time from latest snapshot
+      const snaps = loadSnapshots()
+      el.lastAutoBackup.textContent = snaps[0] ? fmtDate(snaps[0].ts) : '—'
+
+      session.unlocked = !lockRequired()
+      showView(isLocked() ? 'auth' : 'dashboard', {force:true})
+
+      // initial snapshot if none
+      if(state.settings.autosaveSnapshots && snaps.length===0 && (state.ledgers.length || state.entries.length)){
+        takeSnapshot()
+      }
+
+      updateBackupBanner()
+
+      // register service worker (offline caching)
+      if(state.settings.offlineMode && 'serviceWorker' in navigator){
+        navigator.serviceWorker.register('./sw.js').catch(()=>{});
+      }
+}
+    }
+
+    boot()
+
+  })()
+  </script>
+</body>
+</html>
