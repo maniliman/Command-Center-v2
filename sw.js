@@ -1,5 +1,5 @@
 /* Command Center Service Worker (static PWA) */
-const CACHE = 'command-center-cache-v3';
+const CACHE = 'command-center-cache-v4';
 const CORE = [
   './',
   './index.html',
